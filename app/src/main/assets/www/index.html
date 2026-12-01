@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data:">
+<title>Beats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+    <g fill="url(#lg)">
+      <rect x="10" y="6" width="38" height="6" rx="3"/>
+      <rect x="10" y="14" width="12" height="6" rx="3"/><rect x="40" y="14" width="13" height="6" rx="3"/>
+      <rect x="10" y="22" width="12" height="6" rx="3"/><rect x="39" y="22" width="12" height="6" rx="3"/>
+      <rect x="10" y="30" width="36" height="6" rx="3"/>
+      <rect x="10" y="38" width="12" height="6" rx="3"/><rect x="40" y="38" width="14" height="6" rx="3"/>
+      <rect x="10" y="46" width="12" height="6" rx="3"/><rect x="41" y="46" width="13" height="6" rx="3"/>
+      <rect x="10" y="54" width="40" height="6" rx="3"/>
+    </g>
+  </svg>
+  <div class="brand"><h1>Beats</h1><span id="styleLabel">Afrobeats</span></div>
+  <button id="saveBeat" class="ghost">Save beat</button>
+</header>
+
+<main>
+  <section id="view-studio" class="view active">
+    <div id="styleChips" class="chips" aria-label="Music styles"></div>
+    <div id="trackChips" class="chips" aria-label="Instruments"></div>
+    <div class="card">
+      <div class="row between">
+        <h2 id="trackName">Kick</h2>
+        <div class="seg" id="barSeg"><button data-bar="0" class="on">Bar 1</button><button data-bar="1">Bar 2</button></div>
+      </div>
+      <div id="noteChips" class="chips notes" hidden></div>
+      <p id="trackHint" class="hint"></p>
+      <div id="steps" class="steps"></div>
+      <label class="slider">Volume <input id="trackVol" type="range" min="0" max="100"></label>
+      <div class="row">
+        <button id="muteTrack" class="ghost grow">Mute</button>
+        <button id="clearTrack" class="ghost grow">Clear</button>
+        <button id="copyBar" class="ghost grow">Copy bar 1 → 2</button>
+      </div>
+    </div>
+    <div class="card"><h2>Whole beat</h2><div id="overview"></div>
+      <label class="slider">Swing <input id="swing" type="range" min="0" max="45"><output id="swingOut"></output></label>
+    </div>
+    <button id="makeSong" class="primary wide">Make a song from this beat</button>
+  </section>
+
+  <section id="view-pads" class="view">
+    <button id="capture" class="ghost wide">Record my taps into the beat: OFF</button>
+    <p class="hint">Turn it on, press play, then tap in time.</p>
+    <div id="padNotes" class="chips notes"></div>
+    <div id="pads" class="pads"></div>
+  </section>
+
+  <section id="view-record" class="view">
+    <div class="card center">
+      <h2>Record your voice</h2>
+      <p class="hint">Use earphones so the beat does not enter your voice. Recording starts after 4 clicks.</p>
+      <button id="recButton" class="rec" aria-label="Start recording"><span></span></button>
+      <div id="recTime" class="time">0:00</div>
+      <div class="meter"><i id="recMeter"></i></div>
+      <div id="recStatus" class="hint">Tap the red button to start</div>
+    </div>
+    <div id="takeCard" class="card" hidden>
+      <h2>Your take</h2>
+      <label class="slider">Voice volume <input id="voiceVol" type="range" min="0" max="300" value="130"></label>
+      <label class="slider">Beat volume <input id="beatVol" type="range" min="0" max="100" value="80"></label>
+      <label class="slider">Voice timing <input id="voiceShift" type="range" min="-300" max="500" step="10"><output id="shiftOut"></output></label>
+      <p class="hint">If your voice sounds late, move timing to the right. If it sounds early, move it left. Then play again.</p>
+      <div class="row">
+        <button id="playTake" class="ghost grow">Play take</button>
+        <button id="saveTake" class="primary grow">Save song</button>
+        <button id="dropTake" class="ghost">Delete</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-sounds" class="view">
+    <p class="hint">Load a sound or sample from your phone. Cut the part you want, change its pitch, then use it in the Studio or on the Pads.</p>
+    <div id="slots"></div>
+    <input id="soundFile" type="file" accept="audio/*" hidden>
+  </section>
+
+  <section id="view-library" class="view">
+    <h2 class="section">My songs</h2><div id="songList"></div>
+    <h2 class="section">My beats</h2><div id="beatList"></div>
+    <h2 class="section">My styles</h2><div id="myStyleList"></div>
+    <button id="newBeat" class="ghost wide">Start an empty beat</button>
+  </section>
+</main>
+
+<footer>
+  <div class="transport">
+    <button id="play" class="play" aria-label="Play"></button>
+    <div class="position"><div id="dots" class="dots"></div><span id="nowPlaying">Stopped</span></div>
+    <div class="tempo">
+      <button id="slower" aria-label="Slower">−</button>
+      <div><b id="bpm">104</b><small>BPM</small></div>
+      <button id="faster" aria-label="Faster">+</button>
+    </div>
+  </div>
+  <nav>
+    <button data-view="studio" class="on"><i>▦</i>Studio</button>
+    <button data-view="pads"><i>◉</i>Pads</button>
+    <button data-view="record"><i>●</i>Record</button>
+    <button data-view="sounds"><i>♪</i>Sounds</button>
+    <button data-view="library"><i>☰</i>Library</button>
+  </nav>
+</footer>
+
+<div id="dialog" class="overlay" hidden>
+  <div class="box">
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgText" class="hint"></p>
+    <input id="dlgInput" type="text" maxlength="40">
+    <div id="dlgChoices" class="choices"></div>
+    <div class="row"><button id="dlgCancel" class="ghost grow">Cancel</button><button id="dlgOk" class="primary grow">OK</button></div>
+  </div>
+</div>
+<div id="busy" class="overlay" hidden><div class="box center"><div class="spinner"></div><p id="busyText">Working…</p></div></div>
+<div id="toast" role="status"></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

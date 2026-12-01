@@ -1,0 +1,8 @@
+.gradle/
+build/
+local.properties
+*.apk
+*.keystore
+*.jks
+node_modules/
+tests/screens/
