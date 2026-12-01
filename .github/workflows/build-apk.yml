@@ -20,12 +20,41 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: "8.11.1"
+      - name: Prepare the signing key
+        id: key
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEY_BASE64" ] && [ -n "$SIGNING_PASSWORD" ]; then
+            printf '%s' "$SIGNING_KEY_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/beats.p12"
+            echo "SIGNING_KEY_FILE=$RUNNER_TEMP/beats.p12" >> "$GITHUB_ENV"
+            echo "artifact=Beats-APK" >> "$GITHUB_OUTPUT"
+          elif [ -n "$SIGNING_KEY_BASE64$SIGNING_PASSWORD" ]; then
+            echo "::error::Only one signing secret is set. Add both SIGNING_KEY_BASE64 and SIGNING_PASSWORD."
+            exit 1
+          else
+            echo "::warning::No signing secrets yet. This APK uses a temporary key, so later versions cannot install over it."
+            echo "artifact=Beats-APK-temporary-key" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build the app
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
-      - name: Name the APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Beats.apk
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Name and check the APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Beats.apk
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs Beats.apk | tee certs.txt
+          if [ -n "$SIGNING_KEY_FILE" ]; then
+            if ! grep -qi "72ab619675b7e33d36711bec1d496768198d0980987e6cf6d73c7598edb571b6" certs.txt; then
+              echo "::error::The APK was not signed with the expected Beats key. Check the two secrets."
+              exit 1
+            fi
+            echo "::notice::Signed with the permanent Beats key."
+          fi
       - uses: actions/upload-artifact@v6
         with:
-          name: Beats-APK
+          name: ${{ steps.key.outputs.artifact }}
           path: Beats.apk
           if-no-files-found: error

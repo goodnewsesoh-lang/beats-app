@@ -14,6 +14,27 @@ android {
         versionName "1.0"
     }
 
+    // The permanent key comes from GitHub secrets; it is never stored in this repository.
+    def keyFile = System.getenv("SIGNING_KEY_FILE")
+
+    signingConfigs {
+        if (keyFile) {
+            permanent {
+                storeFile file(keyFile)
+                storeType "pkcs12"
+                storePassword System.getenv("SIGNING_PASSWORD").trim()
+                keyAlias "beats"
+                keyPassword System.getenv("SIGNING_PASSWORD").trim()
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig keyFile ? signingConfigs.permanent : signingConfigs.debug
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

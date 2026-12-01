@@ -15,6 +15,12 @@ AI song generation is planned for a later stage.
 1. Open the **Actions** tab.
 2. Open the newest **Build APK** run that has a green tick.
 3. Under **Artifacts**, download **Beats-APK** and unzip it.
+   (**Beats-APK-temporary-key** means the signing secrets are not set yet.)
 4. Send `Beats.apk` to the phone and install it (allow "install unknown apps" when asked).
 
 Needs Android 7.0 or newer.
+
+## Signing key
+
+Add these under **Settings > Secrets and variables > Actions**: `SIGNING_KEY_BASE64` and `SIGNING_PASSWORD`.
+Keep a private backup of both. Never commit them. Without the same key, an update cannot install over the old app.
