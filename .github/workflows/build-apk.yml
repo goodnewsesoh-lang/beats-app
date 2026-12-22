@@ -1,0 +1,58 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make the Gradle script runnable
+        run: chmod +x gradlew
+
+      - name: Run the tests
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Build the APK
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk "Beats-build-${{ github.run_number }}.apk"
+
+      - name: Keep the APK with this build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Beats-apk
+          path: Beats-build-*.apk
+
+      - name: Publish the APK as a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Beats build ${{ github.run_number }}
+          body: |
+            Download the file ending in .apk below and open it on your Android phone to install Beats.
+            Builds are signed with the same key, so a newer build installs over an older one.
+          files: Beats-build-*.apk
+          make_latest: true
